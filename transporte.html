@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Demo Gestión de Flotas y Transporte · Julián Weiber</title>
+<meta name="description" content="Sabé cuánto te cuesta cada camión, cada viaje y cada chofer. Sistema de gestión para empresas de transporte, desde el celular.">
+<meta property="og:title" content="Sabé cuánto te cuesta cada camión, cada viaje y cada chofer">
+<meta property="og:description" content="Sistema de gestión para empresas de transporte, desde el celular. Probá la demo.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Roboto:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block">
+<style>
+/* Mismo sistema visual que la demo de talleres. Rojo = la app; amarillo = guía. */
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --ink:#151a20; --muted:#5a636e; --line:#dde1e6; --soft:#e9ecf0;
+  --red:#c8102e; --red-soft:#fbe5e9; --tape:#f5b700; --tape-ink:#1a1400; --ok:#1f9d4c;
+  --dark:#14181d; --dark-ink:#eef0f2; --dark-muted:#a3acb6;
+  --app-bg:#f7f8fa; --app-card:#ffffff; --app-ink:#3c4043; --app-strong:#202124; --app-label:#5f6368; --app-line:#e3e5e8; --app-icon:#4a4f55; --app-red:#c8102e;
+  --display:'Archivo','Arial Narrow',Arial,sans-serif; --body:'Source Sans 3','Segoe UI',Arial,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--panel:#171b21;--ink:#e8eaed;--muted:#9aa3ad;--line:#2a3038;--soft:#1e242b;--red:#f0485f;--red-soft:#3a1a20;--dark:#090b0e;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+.ms{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:24px;line-height:1;display:inline-block;-webkit-font-smoothing:antialiased;font-feature-settings:'liga';overflow:hidden;max-width:1em}
+.fill{font-variation-settings:'FILL' 1}
+.band{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.in{max-width:1080px;margin:0 auto}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+a:focus-visible,button:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+h2{font-family:var(--display);font-stretch:108%;font-weight:800;font-size:clamp(26px,3.6vw,38px);line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:14px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-red{background:var(--red);color:#fff}
+.btn-line{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn-wa{background:#1f9d4c;color:#fff}
+
+/* HERO */
+.hero{padding-block:32px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:44px}
+.brand{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:15px;letter-spacing:.04em}
+.brand b{color:var(--red)}
+.top .mono{color:var(--muted)}
+.hi{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px;font-weight:600;margin-bottom:18px}
+.hi .dot{width:22px;height:22px;border-radius:50%;background:var(--red-soft);color:var(--red);display:grid;place-items:center}
+.hi .dot .ms{font-size:16px}
+.hero h1{font-family:var(--display);font-stretch:115%;font-weight:900;font-size:clamp(34px,6.2vw,66px);line-height:1;letter-spacing:-.02em;margin:0 0 18px;max-width:17ch;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero p.lead{color:var(--muted);max-width:52ch;margin:0 0 26px;font-size:19px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.circuit{margin-top:40px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.circuit .mono{color:var(--muted)}
+.nodes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px;position:relative}
+.node{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:600;font-size:13px;line-height:1.2;position:relative;z-index:1;min-width:0}
+.node .c{width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--muted);display:grid;place-items:center;transition:background .3s,color .3s}
+.node.on .c{background:var(--red);color:#fff}
+.node span:last-child{overflow-wrap:anywhere}
+.rail{position:absolute;left:8%;right:8%;top:20px;height:2px;background:var(--line)}
+.rail i{display:block;height:100%;width:0;background:var(--red);transition:width .4s ease}
+@media (max-width:520px){.node{font-size:11px}.node .c{width:36px;height:36px}.node .c .ms{font-size:20px}.rail{top:17px}}
+
+/* CELULAR (pantallas tipo app) */
+.phone{background:#000;border-radius:40px;padding:10px;width:100%;max-width:380px;margin:0 auto;box-shadow:0 30px 70px rgba(0,0,0,.25)}
+.scr{background:var(--app-bg);color:var(--app-ink);border-radius:32px;height:680px;display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:'Roboto',Arial,sans-serif;font-size:15px;line-height:1.4;color-scheme:light}
+.sb{background:#000;color:#fff;font-size:12px;display:flex;justify-content:space-between;padding:8px 22px 6px;font-variant-numeric:tabular-nums}
+.ab{background:var(--app-card);border-bottom:1px solid var(--app-line);display:flex;align-items:center;gap:10px;padding:12px;color:var(--app-icon)}
+.ab .t{flex:1;min-width:0;font-size:19px;color:var(--app-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab button{background:none;border:0;padding:2px;color:var(--app-icon);cursor:pointer;display:grid}
+.logo{font-family:var(--display);font-weight:800;font-style:italic;font-size:10px;color:#fff;background:var(--app-red);padding:3px 7px;border-radius:3px;transform:skewX(-12deg);letter-spacing:.04em;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.role{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#e8eaed;color:var(--app-label);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.vw{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
+.cnt{flex:1;overflow-y:auto;min-height:0;position:relative;-webkit-overflow-scrolling:touch}
+.grp{background:#eef0f3;padding:9px 16px;font-size:15px;font-weight:500;color:var(--app-strong);border-bottom:1px solid var(--app-line);display:flex;justify-content:space-between;gap:8px}
+.card{background:var(--app-card);border:0;border-bottom:1px solid var(--app-line);padding:12px 16px;display:block;width:100%;text-align:left;font:inherit;color:inherit}
+button.card{cursor:pointer}
+.card .l1{font-size:16px;color:var(--app-strong);display:flex;justify-content:space-between;gap:8px}
+.card .l2{font-size:14px;color:var(--app-label)}
+.row{display:flex;align-items:center;gap:12px}
+.row .ico{width:38px;height:38px;border-radius:50%;background:#f1f3f4;color:var(--app-icon);display:grid;place-items:center;flex:none}
+.row .ico .ms{font-size:20px}
+.row .mid{flex:1;min-width:0}
+.row .amt{font-weight:700;color:var(--app-strong);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hd{background:var(--app-card);text-align:center;padding:16px 12px 14px;border-bottom:1px solid var(--app-line)}
+.hd .nm{font-size:26px;font-weight:700;color:var(--app-strong)}
+.hd .sub{color:var(--app-label)}
+.hd .tot{font-size:28px;font-weight:700;color:var(--app-strong);font-variant-numeric:tabular-nums;margin-top:4px}
+.fld{background:var(--app-card);padding:10px 16px}
+.fld .k{font-size:13px;color:var(--app-label);margin-bottom:6px}
+.fld .v{font-size:17px;color:var(--app-ink);font-variant-numeric:tabular-nums}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--app-card);padding:4px 16px 12px}
+.vals .k{font-size:12px;color:var(--app-label)}
+.vals .v{font-size:16px;color:var(--app-strong);font-variant-numeric:tabular-nums}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{font:inherit;font-size:14px;background:#fff;border:1px solid #cfd3d8;color:var(--app-ink);border-radius:18px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.opt .ms{font-size:18px}
+.opt.on{background:var(--app-red);border-color:var(--app-red);color:#fff}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.big .opt{flex-direction:column;border-radius:10px;padding:10px 4px;font-size:13px;justify-content:center}
+.big .opt .ms{font-size:26px}
+.shot{width:100%;font:inherit;border:2px dashed #cfd3d8;background:#fafbfc;border-radius:10px;padding:16px;color:var(--app-label);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.shot.done{border-style:solid;border-color:#b9e2c6;background:#eef8f1;color:#1f7a42;justify-content:flex-start}
+.tk{width:46px;height:58px;background:#fff;border:1px solid #d6d9dd;border-radius:3px;padding:5px 4px;display:flex;flex-direction:column;gap:3px;box-shadow:0 2px 4px rgba(0,0,0,.1);flex:none;transform:rotate(-4deg)}
+.tk i{display:block;height:3px;background:#c9cdd2;border-radius:2px}
+.tk i:nth-child(2){width:70%}.tk i:nth-child(4){width:55%}.tk i:last-child{background:#555;height:4px;margin-top:auto}
+.save{margin:14px 16px 90px;width:calc(100% - 32px);font:inherit;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.03em;background:var(--app-red);color:#fff;border:0;border-radius:8px;padding:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.owe{background:#fff3f4;color:#b0122b;padding:13px 16px;display:flex;justify-content:space-between;font-weight:700;border-bottom:1px solid var(--app-line)}
+.okb{background:#eef8f1;color:#1f7a42}
+.tbl{width:100%;border-collapse:collapse;background:var(--app-card);font-size:14px}
+.tbl th{text-align:left;font-weight:700;color:var(--app-strong);padding:9px 10px;border-bottom:1px solid var(--app-line);font-size:13px}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--app-line);font-variant-numeric:tabular-nums}
+.tbl .r{text-align:right}
+.tbl tr.bad td{color:#b0122b;font-weight:700}
+.chart{background:var(--app-card);padding:12px 16px 14px;border-bottom:1px solid var(--app-line)}
+.chart .ct{font-size:13px;color:var(--app-label);margin-bottom:10px}
+.bars{display:flex;flex-direction:column;gap:10px}
+.br{display:grid;grid-template-columns:84px 1fr 62px;align-items:center;gap:8px;font-size:13px}
+.br .tr{height:16px;background:#eef0f3;border-radius:4px;overflow:hidden}
+.br .tr i{display:block;height:100%;background:#9aa3ad;border-radius:4px;transform-origin:left;animation:grow .6s ease-out}
+.br.max .tr i{background:var(--app-red)}
+.br .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--app-strong)}
+@keyframes grow{from{transform:scaleX(0)}}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.kp{background:var(--app-card);border:1px solid var(--app-line);border-radius:10px;padding:10px 12px}
+.kp .k{font-size:12px;color:var(--app-label);display:flex;align-items:center;gap:4px}
+.kp .k .ms{font-size:16px}
+.kp .v{font-size:19px;font-weight:700;color:var(--app-strong);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.kp .s{font-size:12px;color:var(--app-label)}
+.kp.red .v{color:#b0122b}
+.fab{position:absolute;right:16px;bottom:16px;width:54px;height:54px;border-radius:50%;background:#e1112f;color:#fff;border:0;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);background:var(--app-card);border-top:1px solid var(--app-line)}
+.nav button{background:none;border:0;font:inherit;font-size:10.5px;color:var(--app-label);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;cursor:pointer;min-width:0}
+.nav button .ms{font-size:22px}
+.nav button.on{background:var(--app-red);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.chip .ms{font-size:14px}
+.chip.p{background:#e3ecfa;color:#1f5fae}.chip.ok{background:#e1f4e8;color:#1f7a42}.chip.w{background:#fbefd9;color:#9a5a00}.chip.b{background:#fbe4e8;color:#b0122b}.chip.n{background:#fff4cc;color:#6b5100}
+.adv{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.txtbtn{background:none;border:0;font:inherit;font-weight:700;color:var(--app-red);text-transform:uppercase;font-size:13px;cursor:pointer;padding:6px 8px;border-radius:6px}
+.gain{color:#1f7a42!important}
+.snack{position:absolute;left:12px;right:12px;bottom:72px;background:#323232;color:#fff;border-radius:4px;padding:12px 14px;font-size:14px;z-index:30;animation:sc .25s ease-out}
+.scene-in{animation:sc .3s ease-out}
+@keyframes sc{from{opacity:.4;transform:translateY(6px)}}
+
+/* RECORRIDO */
+.tour{padding-block:48px 56px}
+.tour-head{margin-bottom:22px}
+.tour-head p{color:var(--muted);margin:8px 0 0;max-width:52ch}
+.tour-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start}
+.coach{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:6}
+.cc{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tape{height:8px;background:repeating-linear-gradient(-45deg,var(--tape) 0 12px,var(--tape-ink) 12px 24px)}
+.cc-b{padding:16px 18px 18px}
+.cc-row{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted)}
+.prog{height:6px;background:var(--line);border-radius:3px;margin:10px 0 14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--tape);transition:width .3s ease}
+.cc-t{font-family:var(--display);font-stretch:106%;font-weight:800;font-size:22px;line-height:1.15;margin:0 0 8px}
+.cc-do{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--tape) 16%,var(--panel));border:1px solid color-mix(in srgb,var(--tape) 55%,var(--line));border-radius:8px;padding:10px 12px;font-weight:600}
+.cc-do .ms{color:#b78600}
+.cc-why{color:var(--muted);font-size:15px;margin:10px 0 0}
+.cc-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cc-n{display:none}
+.mini-btn{font:inherit;font-size:14px;font-weight:600;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mini-btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mini-btn .ms{font-size:18px}
+.donec{background:var(--dark);color:var(--dark-ink);border-radius:12px;padding:20px}
+.donec h3{font-family:var(--display);font-stretch:108%;font-weight:800;font-size:22px;margin:6px 0 8px;line-height:1.15}
+.donec p{color:var(--dark-muted);margin:0 0 16px}
+.donec .mini-btn{color:var(--dark-muted);border-color:#3a434d}
+.hl{position:relative;z-index:2;outline:3px solid var(--tape)!important;outline-offset:-3px;animation:pulse 1.4s ease-out infinite}
+.txtbtn.hl,.opt.hl,.shot.hl,.save.hl{outline-offset:2px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,183,0,.65)}100%{box-shadow:0 0 0 14px rgba(245,183,0,0)}}
+.tip{position:absolute;z-index:25;background:var(--tape);color:var(--tape-ink);font-family:var(--mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:5px 9px;border-radius:4px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.nudge{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.hl,.nudge,.scene-in,.snack,.br .tr i{animation:none}.prog i,.node .c,.rail i{transition:none}}
+.tag{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
+@media (max-width:880px){
+ .tour-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .tape{height:4px}
+ .cc-b{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px}
+ .cc-row,.cc-t,.cc-why,.prog,.cc-do>.ms,.cc-f .lbl{display:none}
+ .cc-do{flex:1;min-width:0;background:none;border:0;padding:0;font-size:14px;line-height:1.3;align-items:center;gap:8px}
+ .cc-n{display:inline-block;flex:none;font-family:var(--mono);font-size:11px;font-weight:600;background:var(--tape);color:var(--tape-ink);border-radius:4px;padding:2px 6px}
+ .cc-f{margin:0;gap:4px;flex-wrap:nowrap;flex:none}
+ .cc-f .mini-btn{padding:7px}
+ .donec{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 10px 10px 12px}
+ .donec h3,.donec p{display:none}.donec .mono{flex:1 1 auto;font-size:11px}
+ .donec .cta{gap:6px;flex-wrap:nowrap}.donec .btn{padding:8px 10px;font-size:13px}.donec .btn .ms{font-size:18px}
+}
+@media (max-width:600px){
+ .tour .phone{background:none;padding:0;border-radius:0;box-shadow:none;max-width:none;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+ .tour .scr{border-radius:0;height:min(660px,76svh);border-block:1px solid var(--line)}
+ .tour .sb{display:none}
+}
+
+/* ANTES / AHORA, extras, cómo trabajo y cierre */
+.sec{padding-block:16px 56px}
+.vs{display:grid;grid-template-columns:1fr 1fr;margin-top:22px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.vs > div{padding:20px 22px}
+.vs .b{border-right:1px solid var(--line)}
+@media (max-width:700px){.vs{grid-template-columns:1fr}.vs .b{border-right:0;border-bottom:1px solid var(--line)}}
+.vs h3{font-family:var(--display);font-stretch:106%;font-weight:800;font-size:19px;margin:6px 0 12px}
+.vs ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.vs li{display:flex;gap:10px;align-items:flex-start}
+.vs .b .ms{color:var(--muted)} .vs .a .ms{color:var(--ok)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:22px}
+.feat div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.feat .ms{color:var(--red);flex:none}
+.feat b{display:block;font-size:16px}
+.feat span.t{color:var(--muted);font-size:14px;line-height:1.4}
+.feat .opt2{border-style:dashed}
+.feat .opt2 .ms{color:var(--muted)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:22px;padding:0;list-style:none}
+.how li{border-top:2px solid var(--red);padding-top:12px}
+.how .mono{color:var(--red)}
+.how b{display:block;margin:6px 0 2px;font-size:17px}
+.how span{color:var(--muted);font-size:15px}
+.end{background:var(--dark);color:var(--dark-ink);padding-block:48px calc(48px + env(safe-area-inset-bottom,0px))}
+.end p{color:var(--dark-muted);margin:10px 0 22px;max-width:50ch}
+.foot{font-size:14px;color:var(--dark-muted);margin-top:28px;display:flex;gap:16px;flex-wrap:wrap}
+.foot a{color:inherit}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="in">
+    <div class="top"><span class="brand">JULIÁN <b>WEIBER</b></span><span class="mono">Sistemas a medida</span></div>
+    <div class="hi" id="hi" hidden><span class="dot"><span class="ms">waving_hand</span></span><span id="hi-t"></span></div>
+    <h1>Sabé cuánto te cuesta <em>cada camión, cada viaje y cada chofer</em></h1>
+    <p class="lead">Sistema de gestión para empresas de transporte, desde el celular.</p>
+    <div class="cta">
+      <a class="btn btn-red" href="#recorrido" id="go"><span class="ms">south</span>Ver cómo funciona</a>
+      <a class="btn btn-line" href="https://wa.me/5491172370219?text=Hola%20Julián%2C%20vi%20la%20demo%20de%20transporte" target="_blank" rel="noopener"><span class="ms">chat</span>Hablar por WhatsApp</a>
+    </div>
+    <div class="circuit">
+      <span class="mono">Lo que vas a ver en 1 minuto</span>
+      <div class="nodes"><div class="rail"><i id="rail"></i></div>
+        <div class="node" data-n="0"><span class="c"><span class="ms">add_a_photo</span></span><span>Gasto con foto</span></div>
+        <div class="node" data-n="1"><span class="c"><span class="ms">receipt_long</span></span><span>Gastos del día</span></div>
+        <div class="node" data-n="2"><span class="c"><span class="ms">bar_chart</span></span><span>Costo por km</span></div>
+        <div class="node" data-n="3"><span class="c"><span class="ms">route</span></span><span>Viajes</span></div>
+        <div class="node" data-n="4"><span class="c"><span class="ms">notifications</span></span><span>Vencimientos</span></div>
+        <div class="node" data-n="5"><span class="c"><span class="ms">dashboard</span></span><span>Panel</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="tour band" id="recorrido">
+  <div class="in">
+    <div class="tour-head"><span class="mono" style="color:var(--red)">Probalo vos</span><h2>Tocá la app como si fuera tuya</h2><p>6 pasos con datos de prueba. Te marco en amarillo qué tocar, o tocá "Mirá solo" y se hace sola.</p></div>
+    <div class="tour-grid">
+      <div class="coach" id="coach"></div>
+      <div>
+        <div class="phone"><div class="scr" id="scr">
+          <div class="sb"><span>8:42</span><span>4G ▂▄▆ 64%</span></div>
+          <div class="vw" id="v"></div>
+          <div id="navbox"></div>
+          <div id="ov"></div>
+          <div class="tip" id="tip" hidden>Tocá acá</div>
+        </div></div>
+        <p class="tag">Datos de prueba · el sistema real lleva tu logo, tus camiones y tus choferes</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band">
+  <div class="in">
+    <span class="mono" style="color:var(--red)">Lo que cambia</span>
+    <h2>De los tickets en papel y el WhatsApp a un solo lugar</h2>
+    <div class="vs">
+      <div class="b"><span class="mono" style="color:var(--muted)">Antes</span><h3>Cada cosa por su lado</h3><ul>
+        <li><span class="ms">close</span>Tickets en la guantera que llegan a fin de mes, si llegan.</li>
+        <li><span class="ms">close</span>Fotos y audios perdidos en el WhatsApp de cada chofer.</li>
+        <li><span class="ms">close</span>No sabés qué viaje dejó plata y cuál la perdió.</li>
+        <li><span class="ms">close</span>La VTV o el seguro vencen y te enterás en el control.</li></ul></div>
+      <div class="a"><span class="mono" style="color:var(--ok)">Ahora</span><h3>Todo en el celular, al momento</h3><ul>
+        <li><span class="ms">check</span>El chofer carga el gasto con foto en 20 segundos.</li>
+        <li><span class="ms">check</span>Costo por camión, por km y por viaje, sin hacer cuentas.</li>
+        <li><span class="ms">check</span>Ganancia de cada viaje y quién te debe cada flete.</li>
+        <li><span class="ms">check</span>Avisos antes de cada vencimiento, service y cambio de cubiertas.</li></ul></div>
+    </div>
+
+    <h2 style="margin-top:48px">Además incluye</h2>
+    <div class="feat">
+      <div><span class="ms">local_gas_station</span><p style="margin:0"><b>Rendimiento km/l</b><span class="t">Te avisa si un camión gasta más gasoil de lo normal.</span></p></div>
+      <div><span class="ms">build</span><p style="margin:0"><b>Mantenimiento por km</b><span class="t">Aceite, filtros y frenos según el odómetro, no solo por fecha.</span></p></div>
+      <div><span class="ms">tire_repair</span><p style="margin:0"><b>Cubiertas</b><span class="t">Cuál va en cada camión, km hechos, recapados y rotación.</span></p></div>
+      <div><span class="ms">receipt</span><p style="margin:0"><b>Remitos y cartas de porte</b><span class="t">Foto del remito firmado para cobrar el mismo día.</span></p></div>
+      <div><span class="ms">badge</span><p style="margin:0"><b>Liquidación de choferes</b><span class="t">Viajes, viáticos y adelantos, con el saldo de cada uno.</span></p></div>
+      <div><span class="ms">account_balance_wallet</span><p style="margin:0"><b>Cuenta corriente de clientes</b><span class="t">Fletes facturados, cobrados y quién debe.</span></p></div>
+      <div><span class="ms">folder_shared</span><p style="margin:0"><b>Documentación digital</b><span class="t">VTV, seguro, RUTA y licencias en el celular del chofer.</span></p></div>
+      <div class="opt2"><span class="ms">add_circle</span><p style="margin:0"><b>Opcionales</b><span class="t">GPS, tablero para tu contador y precio de flete sugerido según tu costo por km.</span></p></div>
+    </div>
+
+    <h2 style="margin-top:48px">Cómo trabajo</h2>
+    <ol class="how">
+      <li><span class="mono">Paso 1</span><b>Visita o videollamada</b><span>Veo cómo manejan hoy los gastos, viajes y papeles.</span></li>
+      <li><span class="mono">Paso 2</span><b>Armado a medida</b><span>Lo adapto a tus camiones, tus choferes y tus clientes.</span></li>
+      <li><span class="mono">Paso 3</span><b>Puesta en marcha con los choferes</b><span>Les dejo la app en el celular y les enseño a cargar.</span></li>
+      <li><span class="mono">Paso 4</span><b>Soporte mensual</b><span>Ajustes y mejoras mientras lo usás.</span></li>
+    </ol>
+  </div>
+</section>
+
+<footer class="end band">
+  <div class="in">
+    <h2 id="end-t">Agendá una demo de 15 minutos</h2>
+    <p>Por videollamada, con tus camiones como ejemplo. Sin compromiso.</p>
+    <a class="btn btn-wa" href="https://wa.me/5491172370219?text=Hola%20Julián%2C%20vi%20la%20demo%20de%20transporte" target="_blank" rel="noopener"><span class="ms">chat</span>Agendar por WhatsApp</a>
+    <div class="foot"><span>Julián Weiber</span><span>Bella Vista · San Miguel</span><a href="https://wa.me/5491172370219?text=Hola%20Julián%2C%20vi%20la%20demo%20de%20transporte" target="_blank" rel="noopener">WhatsApp +54 9 11 7237-0219</a></div>
+  </div>
+</footer>
+
+<script>
+const WA_URL='https://wa.me/5491172370219?text=Hola%20Julián%2C%20vi%20la%20demo%20de%20transporte';
+
+/* personalización opcional: ?p=Transportes-Ejemplo */
+let who='';
+try{const q=new URLSearchParams(location.search).get('p');if(q)who=q.replace(/[^\p{L}\p{N}\- ]/gu,'').replace(/-/g,' ').trim().slice(0,40)}catch(e){}
+const LOGO=who||'TU LOGO';
+if(who){document.getElementById('hi').hidden=false;document.getElementById('hi-t').textContent='Hola, '+who+'. Esto lo armé pensando en ustedes.';document.getElementById('end-t').textContent='¿Te muestro cómo quedaría en '+who+'? Agendá 15 minutos'}
+
+/* ---------- datos de prueba ---------- */
+const CAM={AB:{p:'AB 123 CD',m:'Scania R450',ch:'Carlos'},AC:{p:'AC 456 EF',m:'Iveco Stralis',ch:'Diego'},AD:{p:'AD 789 GH',m:'Mercedes Atego',ch:'Martín'}};
+const TIPO={comb:['Combustible','local_gas_station'],peaje:['Peaje','toll'],rep:['Reparación','build']};
+const seed=()=>({
+ gas:[{cam:'AB',t:'comb',m:420000,h:'06:40',d:'290 l · km 412.880'},{cam:'AC',t:'comb',m:510000,h:'06:55',d:'350 l · km 538.120'},{cam:'AD',t:'peaje',m:12600,h:'07:30',d:'Peaje Panamericana'},{cam:'AB',t:'peaje',m:18400,h:'08:10',d:'Peaje Rosario'},{cam:'AC',t:'rep',m:96000,h:'08:25',d:'Manguera de radiador'}],
+ f:{cam:'AD',t:null,foto:false},
+ mes:{AB:{g:4850000,km:9200,kml:2.9},AC:{g:5920000,km:8100,kml:2.4},AD:{g:2140000,km:5300,kml:4.1}},
+ via:[{id:1,o:'Pilar',d:'Rosario',cam:'AB',cli:'Acopio Zona Norte',fl:1850000,co:1020000,km:620,rem:1,cob:1},
+      {id:2,o:'Pacheco',d:'Mar del Plata',cam:'AC',cli:'Distribuidora Costa',fl:1600000,co:1240000,km:820,rem:1,cob:0},
+      {id:3,o:'Escobar',d:'Córdoba',cam:'AD',cli:'Mayorista Centro',fl:2300000,co:1310000,km:1400,rem:0,cob:0}],
+ alr:[{k:'vtv',t:'VTV',cam:'AD',x:'Vence en 5 días',c:'b',i:'fact_check'},
+      {k:'srv',t:'Service por km',cam:'AC',x:'Faltan 600 km · aceite y filtros',c:'b',i:'build'},
+      {k:'lic',t:'Licencia de Diego',cam:'AC',x:'Vence en 12 días',c:'w',i:'badge'},
+      {k:'cub',t:'Cubiertas delanteras',cam:'AB',x:'88.000 km · rotar a los 90.000',c:'w',i:'tire_repair'},
+      {k:'seg',t:'Seguro',cam:'AB',x:'Vence en 28 días',c:'p',i:'shield'}],
+ avis:{},
+ deu:[{cli:'Distribuidora Costa',m:1600000,d:18},{cli:'Mayorista Centro',m:1250000,d:9},{cli:'Frigorífico Oeste',m:600000,d:34}],
+ cho:[{n:'Carlos',v:6,a:150000,s:690000},{n:'Diego',v:5,a:220000,s:430000},{n:'Martín',v:3,a:80000,s:380000}],liq:{}
+});
+
+/* ---------- helpers ---------- */
+const $=q=>document.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $$=n=>'$ '+Math.round(n).toLocaleString('es-AR');
+const ic=(n,f)=>`<span class="ms${f?' fill':''}">${n}</span>`;
+const bar=(title,back,extra)=>`<div class="ab">${back?`<button data-back aria-label="Volver">${ic('arrow_back')}</button>`:`<button data-x aria-label="Menú">${ic('sort')}</button>`}<span class="logo">${esc(LOGO)}</span><span class="t">${title}</span>${extra||`<button data-x aria-label="Buscar">${ic('search')}</button>`}<button data-sync aria-label="Sincronizar">${ic('refresh')}</button></div>`;
+const sum=a=>a.reduce((x,g)=>x+g.m,0);
+
+/* ---------- pantallas ---------- */
+const V={
+ car(S){const f=S.f,c=CAM[f.cam];
+  return bar('Cargar gasto',0,`<span class="role">Chofer</span>`)+`<div class="cnt">
+  <div class="fld"><div class="k">Chofer: ${c.ch} · Camión</div><div class="opts">${Object.keys(CAM).map(k=>`<button class="opt ${k===f.cam?'on':''}" data-fc="${k}">${ic('local_shipping')}${CAM[k].p}</button>`).join('')}</div></div>
+  <div class="fld"><div class="k">¿Qué gastaste?</div><div class="big">${Object.keys(TIPO).map(k=>`<button class="opt ${k===f.t?'on':''}" data-ft="${k}">${ic(TIPO[k][1])}${TIPO[k][0]}</button>`).join('')}</div></div>
+  ${f.t==='comb'?`<div class="vals"><div><div class="k">Litros</div><div class="v">250</div></div><div><div class="k">Km odómetro</div><div class="v">184.320</div></div><div><div class="k">Monto</div><div class="v">$ 362.500</div></div></div>`:f.t?`<div class="vals"><div><div class="k">Monto</div><div class="v">${f.t==='peaje'?'$ 12.600':'$ 85.000'}</div></div></div>`:''}
+  <div class="fld"><div class="k">Foto del ticket</div>${f.foto?`<button class="shot done" data-foto><span class="tk"><i></i><i></i><i></i><i></i><i></i></span><span><b>Foto adjunta</b><br><small>Tocá para sacar otra</small></span></button>`:`<button class="shot" data-foto>${ic('photo_camera')}Sacar foto del ticket</button>`}</div>
+  <button class="save" data-save>${ic('check')}Guardar gasto</button></div>`},
+ gas(S,c){
+  if(c.cam){const k=c.cam,cm=CAM[k],l=S.gas.filter(g=>g.cam===k);
+   return bar(cm.p,1)+`<div class="cnt"><div class="hd"><div class="nm">${cm.p}</div><div class="sub">${cm.m} · chofer ${cm.ch}</div><div class="tot">${$$(sum(l))}</div><div class="sub">gastado hoy</div></div><div class="grp">Gastos de hoy <span>${l.length}</span></div>`+
+   l.map(g=>`<div class="card"><div class="row"><span class="ico">${ic(TIPO[g.t][1])}</span><div class="mid"><div class="l1">${TIPO[g.t][0]}${g.n?' <span class="chip n">Nuevo</span>':''}</div><div class="l2">${g.h} · ${esc(g.d)}</div></div><span class="amt">${$$(g.m)}</span></div><div class="adv"><span class="chip ok">${ic('photo_camera')}Ticket con foto</span><span class="l2">Cargó ${cm.ch}</span></div></div>`).join('')+`</div>`}
+  const t=sum(S.gas);
+  return bar('Gastos de hoy',0,`<span class="role">Dueño</span>`)+`<div class="cnt"><div class="owe" style="background:#f1f3f4;color:var(--app-strong)"><span>Total del día · 15/12</span><span>${$$(t)}</span></div><div class="grp">Por camión <span>toca para ver los tickets</span></div>`+
+  Object.keys(CAM).map(k=>{const l=S.gas.filter(g=>g.cam===k),nw=l.some(g=>g.n);return `<button class="card" data-cam="${k}"><div class="row"><span class="ico">${ic('local_shipping')}</span><div class="mid"><div class="l1">${CAM[k].p}${nw?' <span class="chip n">Nuevo</span>':''}</div><div class="l2">${CAM[k].ch} · ${l.length} gasto${l.length===1?'':'s'} · ${l.map(g=>TIPO[g.t][0].toLowerCase()).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}</div></div><span class="amt">${$$(sum(l))}</span></div></button>`}).join('')+`</div>`},
+ cos(S){const M=S.mes,ks=Object.keys(M),pk=k=>M[k].g/M[k].km,mx=Math.max(...ks.map(pk));
+  return bar('Costos · diciembre')+`<div class="cnt"><div class="chart"><div class="ct">Costo por kilómetro (gasoil, peajes, reparaciones y service)</div><div class="bars">`+
+  ks.map(k=>`<div class="br ${pk(k)===mx?'max':''}"><span>${CAM[k].p}</span><span class="tr"><i style="width:${pk(k)/mx*100}%"></i></span><span class="n">$ ${Math.round(pk(k))}</span></div>`).join('')+`</div></div>
+  <table class="tbl"><tr><th>Camión</th><th class="r">Gasto mes</th><th class="r">Km</th><th class="r">km/l</th></tr>`+
+  ks.map(k=>`<tr class="${M[k].kml<2.6?'bad':''}"><td>${CAM[k].p}</td><td class="r">${$$(M[k].g)}</td><td class="r">${M[k].km.toLocaleString('es-AR')}</td><td class="r">${String(M[k].kml).replace('.',',')}</td></tr>`).join('')+
+  `<tr><td><b>Total</b></td><td class="r"><b>${$$(ks.reduce((a,k)=>a+M[k].g,0))}</b></td><td class="r">${ks.reduce((a,k)=>a+M[k].km,0).toLocaleString('es-AR')}</td><td></td></tr></table>
+  <div class="card" style="background:#fff3f4"><div class="row"><span class="ico" style="background:#fbe4e8;color:#b0122b">${ic('warning',1)}</span><div class="mid"><div class="l1">AC 456 EF consume 17% más</div><div class="l2">2,4 km/l este mes contra 2,9 de su promedio</div></div></div><div class="adv"><span class="chip b">Rendimiento bajo</span><button class="txtbtn" data-kml>Ver por qué</button></div></div><div style="height:30px"></div></div>`},
+ via(S){const g=S.via.reduce((a,v)=>a+v.fl-v.co,0);
+  return bar('Viajes · diciembre')+`<div class="cnt"><div class="owe okb"><span>Ganancia de estos viajes</span><span>${$$(g)}</span></div>`+
+  S.via.map(v=>`<div class="card"><div class="l1"><span>${v.o} → ${v.d}</span><span class="l2">${v.km} km</span></div><div class="l2">${CAM[v.cam].p} · ${CAM[v.cam].ch} · ${v.cli}</div>
+  <div class="vals" style="padding:8px 0 0"><div><div class="k">Flete cobrado</div><div class="v">${$$(v.fl)}</div></div><div><div class="k">Costo</div><div class="v">${$$(v.co)}</div></div><div><div class="k">Ganancia</div><div class="v gain">${$$(v.fl-v.co)}</div></div></div>
+  <div class="adv"><span class="chips">${v.rem?`<span class="chip ok">${ic('photo_camera')}Remito con foto</span>`:`<span class="chip b">Falta remito</span>`}${v.cob?'<span class="chip ok">Cobrado</span>':'<span class="chip w">A cobrar</span>'}</span>${v.rem?'':`<button class="txtbtn" data-rf="${v.id}">Subir remito</button>`}</div></div>`).join('')+`<div style="height:80px"></div></div><button class="fab" data-x aria-label="Nuevo viaje">${ic('add')}</button>`},
+ alr(S){const u=S.alr.filter(a=>a.c==='b').length;
+  return bar('Vencimientos')+`<div class="cnt"><div class="owe"><span>Urgentes</span><span>${u}</span></div>`+
+  S.alr.map(a=>`<div class="card"><div class="row"><span class="ico">${ic(a.i)}</span><div class="mid"><div class="l1">${a.t}</div><div class="l2">${CAM[a.cam].p} · ${a.x}</div></div></div><div class="adv"><span class="chip ${a.c}">${a.c==='b'?'Urgente':a.c==='w'?'Pronto':'Próximo'}</span>${S.avis[a.k]?`<span class="chip ok">${ic('check')}Avisado</span>`:`<button class="txtbtn" data-av="${a.k}">Avisar por WhatsApp</button>`}</div></div>`).join('')+
+  `<div class="grp">Documentación digital</div><button class="card" data-docs><div class="row"><span class="ico">${ic('folder_shared')}</span><div class="mid"><div class="l1">Papeles de cada camión</div><div class="l2">VTV, seguro, RUTA, cédula y licencias en el celular del chofer</div></div>${ic('chevron_right')}</div></button><div style="height:30px"></div></div>`},
+ pan(S){const M=S.mes,g=Object.values(M).reduce((a,x)=>a+x.g,0),deu=S.deu.reduce((a,d)=>a+d.m,0);
+  return bar('Panel del dueño',0,`<span class="role">Dueño</span>`)+`<div class="cnt"><div class="kgrid">
+  <div class="kp"><div class="k">${ic('payments')}Gasto del mes</div><div class="v">${$$(g)}</div><div class="s">3 camiones · al 15/12</div></div>
+  <div class="kp red"><div class="k">${ic('local_shipping')}Camión más caro</div><div class="v">AC 456 EF</div><div class="s">$ 731 por km</div></div>
+  <div class="kp"><div class="k">${ic('route')}Viajes del mes</div><div class="v">14</div><div class="s">Ganancia $ 6.240.000</div></div>
+  <div class="kp red"><div class="k">${ic('schedule')}Cobros pendientes</div><div class="v">${$$(deu)}</div><div class="s">${S.deu.length} clientes</div></div></div>
+  <div class="grp">Cuenta corriente de clientes <span>${$$(deu)}</span></div>`+
+  [...S.deu].sort((a,b)=>b.m-a.m).map(d=>`<div class="card"><div class="l1"><span>${d.cli}</span><span class="amt">${$$(d.m)}</span></div><div class="adv"><span class="chip ${d.d>30?'b':'w'}">${d.d} días</span><button class="txtbtn" data-rec="${esc(d.cli)}">Recordar deuda</button></div></div>`).join('')+
+  `<div class="grp">Choferes: adelantos y liquidación</div>`+
+  S.cho.map(c=>`<div class="card"><div class="l1"><span>${c.n}</span><span class="amt">${S.liq[c.n]?'Liquidado':$$(c.s)}</span></div><div class="l2">${c.v} viajes · adelantos ${$$(c.a)} · saldo a pagar</div>${S.liq[c.n]?'':`<div class="adv"><span></span><button class="txtbtn" data-liq="${c.n}">Liquidar</button></div>`}</div>`).join('')+`<div style="height:30px"></div></div>`}
+};
+const TABS=[['car','add_a_photo','Cargar'],['gas','receipt_long','Gastos'],['cos','bar_chart','Costos'],['via','route','Viajes'],['alr','notifications','Alertas'],['pan','dashboard','Panel']];
+const navHTML=t=>`<nav class="nav">${TABS.map(([k,i,l])=>`<button data-t="${k}" class="${k===t?'on':''}">${ic(i)}${l}</button>`).join('')}</nav>`;
+
+/* ---------- recorrido de 6 pasos ---------- */
+const STEPS=[
+ {t:'El chofer carga un gasto',seq:[['[data-ft="comb"]','Tocá "Combustible".'],['[data-foto]','Tocá "Sacar foto del ticket".'],['[data-save]','Tocá "Guardar gasto".']],why:'Así lo ve Martín en su celular: elige, saca la foto y listo. Con litros y km, el sistema calcula el rendimiento.'},
+ {t:'Mirá los gastos del día',seq:[['[data-t="gas"]','Tocá la pestaña "Gastos".'],['[data-cam="AD"]','Tocá el camión AD 789 GH.']],why:'Lo que cargó Martín ya está acá, con la foto del ticket. Nada se pierde en la guantera.'},
+ {t:'Costo por camión y por km',seq:[['[data-t="cos"]','Tocá la pestaña "Costos".'],['[data-kml]','Tocá "Ver por qué" en el aviso rojo.']],why:'Ves qué camión te sale más caro por km y cuál gasta más gasoil de lo normal.'},
+ {t:'La ganancia de cada viaje',seq:[['[data-t="via"]','Tocá la pestaña "Viajes".'],['[data-rf="3"]','En el viaje a Córdoba, tocá "Subir remito".']],why:'Flete cobrado menos costo real del viaje. Con la foto del remito firmado, ya lo podés cobrar.'},
+ {t:'Que nada se venza',seq:[['[data-t="alr"]','Tocá la pestaña "Alertas".'],['[data-av="vtv"]','En la VTV, tocá "Avisar por WhatsApp".']],why:'VTV, seguro, licencias, service por km y cubiertas, con aviso antes de tiempo.'},
+ {t:'Tu panel de dueño',seq:[['[data-t="pan"]','Tocá la pestaña "Panel".'],['[data-liq="Diego"]','Bajá y tocá "Liquidar" en Diego.']],why:'Gasto del mes, camión más caro, viajes, quién te debe y cuánto le pagás a cada chofer.'}
+];
+const KEY='demo-transporte-v1';
+const fresh=()=>({S:seed(),c:{tab:'car',cam:null},step:0,sub:0,free:false});
+let T=fresh();
+try{const k=JSON.parse(localStorage.getItem(KEY));if(k&&k.S&&k.c)T=k}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=false,tt;
+function snack(t){const o=$('#ov');o.querySelector('.snack')?.remove();o.insertAdjacentHTML('beforeend',`<div class="snack">${t}</div>`);clearTimeout(tt);tt=setTimeout(()=>o.querySelector('.snack')?.remove(),2600)}
+const cur=()=>(!T.free&&T.step<STEPS.length)?STEPS[T.step]:null;
+function setNode(){const n=Math.min(T.free?5:T.step,5);document.querySelectorAll('.node').forEach(e=>e.classList.toggle('on',+e.dataset.n<=n));$('#rail').style.width=(n/5*100)+'%'}
+function coach(){
+ const c=$('#coach'),s=cur();setNode();
+ if(!s){c.innerHTML=`<div class="donec"><span class="mono" style="color:var(--tape)">Recorrido completo</span><h3>Eso es saber cuánto te cuesta cada camión</h3><p>Gastos con foto, costo por km, ganancia por viaje, vencimientos y choferes, en un solo lugar. Ahora podés tocar la app libremente.</p><div class="cta"><a class="btn btn-wa" href="${WA_URL}" target="_blank" rel="noopener"><span class="ms">chat</span>Quiero esto</a><button class="mini-btn" data-restart>Empezar de nuevo</button></div></div>`;return}
+ c.innerHTML=`<div class="cc" id="cc"><div class="tape"></div><div class="cc-b"><div class="cc-row"><span class="mono">Paso ${T.step+1} de ${STEPS.length}</span><span class="mono">${TABS[T.step][2]}</span></div>
+ <div class="prog"><i style="width:${T.step/STEPS.length*100}%"></i></div><h3 class="cc-t">${s.t}</h3>
+ <div class="cc-do"><span class="cc-n">${T.step+1}/${STEPS.length}</span><span class="ms">touch_app</span><span>${s.seq[T.sub][1]}</span></div><p class="cc-why">${s.why}</p>
+ <div class="cc-f"><button class="mini-btn pri" data-play aria-label="${playing?'Pausar':'Mirá solo'}">${ic(playing?'pause':'play_arrow')}<span class="lbl">${playing?'Pausar':'Mirá solo'}</span></button><button class="mini-btn" data-restart aria-label="Reiniciar">${ic('restart_alt')}<span class="lbl">Reiniciar</span></button><button class="mini-btn" data-skip aria-label="Explorar libre">${ic('explore')}<span class="lbl">Explorar libre</span></button></div></div></div>`;
+}
+function highlight(){
+ document.querySelectorAll('#scr .hl').forEach(e=>e.classList.remove('hl'));const tip=$('#tip');tip.hidden=true;
+ const s=cur();if(!s)return;const el=$('#scr '+s.seq[T.sub][0]);if(!el)return;el.classList.add('hl');
+ const cnt=el.closest('.cnt');if(cnt){const top=el.offsetTop,h=el.offsetHeight;if(top<cnt.scrollTop||top+h>cnt.scrollTop+cnt.clientHeight-70)cnt.scrollTop=Math.max(0,top-90)}
+ placeTip(el);
+}
+function placeTip(el){const tip=$('#tip'),scr=$('#scr');if(!el||!el.isConnected)return;const sr=scr.getBoundingClientRect(),er=el.getBoundingClientRect();
+ tip.hidden=false;const w=tip.offsetWidth,cx=er.left-sr.left+er.width/2,left=Math.min(Math.max(cx-w/2,8),sr.width-w-8),below=er.bottom-sr.top+44<sr.height-70;
+ tip.style.left=left+'px';tip.style.top=(below?er.bottom-sr.top+8:er.top-sr.top-tip.offsetHeight-8)+'px'}
+$('#v').addEventListener('scroll',()=>{const el=$('#scr .hl');if(el)placeTip(el)},true);
+addEventListener('resize',()=>{const el=$('#scr .hl');if(el)placeTip(el)});
+function render(anim){$('#v').innerHTML=V[T.c.tab](T.S,T.c);if(anim&&!reduce)$('#v').firstElementChild?.classList.add('scene-in');$('#navbox').innerHTML=navHTML(T.c.tab);coach();requestAnimationFrame(highlight);save()}
+function advance(){const s=cur();if(!s)return;if(T.sub<s.seq.length-1){T.sub++;return}T.step++;T.sub=0}
+function act(b){const d=b.dataset,c=T.c,S=T.S;
+ if(d.t){const ch=c.tab!==d.t||c.cam;c.tab=d.t;c.cam=null;$('#ov').innerHTML='';return ch?'anim':''}
+ if(d.back!==undefined){c.cam=null;return 'anim'}
+ if(d.sync!==undefined){snack('Sincronizado');return}
+ if(d.fc){S.f.cam=d.fc;return}
+ if(d.ft){S.f.t=d.ft;return}
+ if(d.foto!==undefined){S.f.foto=true;snack('Foto del ticket adjunta');return}
+ if(d.save!==undefined){const f=S.f;if(!f.t){snack('Elegí qué gastaste');return}
+  const m={comb:362500,peaje:12600,rep:85000}[f.t],dd={comb:'250 l · km 184.320',peaje:'Peaje',rep:'Reparación en ruta'}[f.t];
+  S.gas.forEach(g=>delete g.n);S.gas.push({cam:f.cam,t:f.t,m,h:'08:42',d:dd+(f.foto?'':' · sin foto'),n:1});
+  S.f={cam:f.cam,t:null,foto:false};snack('Gasto guardado. Ya lo ve el dueño.');return}
+ if(d.cam){c.cam=d.cam;return 'anim'}
+ if(d.kml!==undefined){snack('Cargó 380 l más que lo normal este mes. Revisá inyectores o la carga de gasoil.');return}
+ if(d.rf){const v=S.via.find(x=>x.id===+d.rf);v.rem=1;snack('Remito firmado adjunto. Listo para facturar y cobrar.');return}
+ if(d.av){S.avis[d.av]=1;const a=S.alr.find(x=>x.k===d.av);snack('Aviso enviado a '+CAM[a.cam].ch+': '+a.t+' de '+CAM[a.cam].p+', '+a.x.toLowerCase());return}
+ if(d.docs!==undefined){snack('El chofer los muestra desde el celular en cualquier control');return}
+ if(d.rec){const x=S.deu.find(y=>y.cli===d.rec);snack('Mensaje listo para '+x.cli+': saldo '+$$(x.m));return}
+ if(d.liq){const ch=S.cho.find(x=>x.n===d.liq);S.liq[d.liq]=1;snack('Liquidación de '+ch.n+': '+ch.v+' viajes, menos adelantos '+$$(ch.a)+' = '+$$(ch.s));return}
+ if(d.x!==undefined){snack('Disponible en el sistema completo');return}
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function play(){playing=true;coach();
+ while(playing&&cur()){const s=cur();highlight();await wait(1400);if(!playing)break;const el=$('#scr '+s.seq[T.sub][0]);if(!el){await wait(300);continue}el.click();await wait(900)}
+ playing=false;coach()}
+document.addEventListener('click',e=>{
+ if(e.isTrusted&&playing&&!e.target.closest('[data-play]'))playing=false;
+ if(e.target.closest('[data-play]')){if(playing){playing=false;coach()}else play();return}
+ if(e.target.closest('[data-restart]')){playing=false;T=fresh();$('#ov').innerHTML='';render(1);return}
+ if(e.target.closest('[data-skip]')){playing=false;T.free=true;render();return}
+ const b=e.target.closest('#scr button');if(!b)return;
+ const s=cur();
+ if(s&&!b.matches(s.seq[T.sub][0])){const cc=$('#cc');if(cc){cc.classList.remove('nudge');void cc.offsetWidth;cc.classList.add('nudge')}snack('Seguí el paso marcado en amarillo');highlight();return}
+ const r=act(b);if(s)advance();render(r==='anim');
+});
+$('#go').addEventListener('click',e=>{e.preventDefault();$('#recorrido').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})});
+render();
+</script>
+</body>
+</html>
