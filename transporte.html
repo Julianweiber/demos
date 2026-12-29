@@ -40,7 +40,6 @@ h2{font-family:var(--display);font-stretch:108%;font-weight:800;font-size:clamp(
 .btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:14px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 .btn-red{background:var(--red);color:#fff}
 .btn-line{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
-.btn-wa{background:#1f9d4c;color:#fff}
 
 /* HERO */
 .hero{padding-block:32px 40px}
@@ -268,10 +267,6 @@ button.card{cursor:pointer}
 .acc .bd p{margin:0}
 .faq summary{font-size:16px}
 .note{color:var(--muted);font-size:14px;margin:10px 0 0}
-/* WhatsApp fijo en celular */
-.wafix{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:#1f9d4c;color:#fff;border-radius:999px;padding:13px 18px 13px 14px;display:none;align-items:center;gap:8px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:opacity .25s,transform .25s}
-.wafix.off{opacity:0;transform:translateY(20px);pointer-events:none}
-@media (max-width:880px){.wafix{display:inline-flex}}
 </style>
 </head>
 <body>
@@ -285,7 +280,6 @@ button.card{cursor:pointer}
     <div class="stat"><span class="ms">local_gas_station</span><p>Un camión que gasta <b>15% más de gasoil</b> de lo normal te puede costar <b>más de $ 500.000 por mes</b>. Este sistema te avisa.</p></div>
     <div class="cta">
       <a class="btn btn-red" href="#recorrido" id="go"><span class="ms">south</span>Ver cómo funciona</a>
-      <a class="btn btn-line" href="https://wa.me/5491172370219?text=Hola%20Julián%2C%20vi%20la%20demo%20de%20transporte" target="_blank" rel="noopener"><span class="ms">chat</span>Hablar por WhatsApp</a>
     </div>
     <div class="circuit">
       <span class="mono">Lo que vas a ver en 1 minuto</span>
@@ -355,7 +349,6 @@ button.card{cursor:pointer}
         <div class="big1" id="r-mes">$ 0</div>
         <p>por mes, unos <span id="r-lt">0</span> litros</p>
         <p class="yr" id="r-an">$ 0 al año</p>
-        <a class="btn btn-wa" href="https://wa.me/5491172370219?text=Hola%20Julián%2C%20vi%20la%20demo%20de%20transporte" target="_blank" rel="noopener"><span class="ms">chat</span>Quiero frenar esto</a>
       </div>
     </div>
     <p class="note">Cálculo estimado con un rendimiento promedio de 2,9 km por litro.</p>
@@ -418,15 +411,11 @@ button.card{cursor:pointer}
   <div class="in">
     <h2 id="end-t">Agendá una demo de 15 minutos</h2>
     <p>Por videollamada, con tus camiones como ejemplo. Sin compromiso.</p>
-    <a class="btn btn-wa" href="https://wa.me/5491172370219?text=Hola%20Julián%2C%20vi%20la%20demo%20de%20transporte" target="_blank" rel="noopener"><span class="ms">chat</span>Agendar por WhatsApp</a>
-    <div class="foot"><span>Julián Weiber</span><span>Bella Vista · San Miguel</span><a href="https://wa.me/5491172370219?text=Hola%20Julián%2C%20vi%20la%20demo%20de%20transporte" target="_blank" rel="noopener">WhatsApp +54 9 11 7237-0219</a></div>
+    <div class="foot"><span>Julián Weiber</span><span>Bella Vista · San Miguel</span></div>
   </div>
 </footer>
 
-<a class="wafix off" id="wafix" href="https://wa.me/5491172370219?text=Hola%20Julián%2C%20vi%20la%20demo%20de%20transporte" target="_blank" rel="noopener" aria-label="Escribime por WhatsApp"><span class="ms">chat</span>WhatsApp</a>
-
 <script>
-const WA_URL='https://wa.me/5491172370219?text=Hola%20Julián%2C%20vi%20la%20demo%20de%20transporte';
 
 /* personalización opcional: ?p=Transportes-Ejemplo */
 let who='';
@@ -533,7 +522,7 @@ const cur=()=>(!T.free&&T.step<STEPS.length)?STEPS[T.step]:null;
 function setNode(){const n=Math.min(T.free?5:T.step,5);document.querySelectorAll('.node').forEach(e=>e.classList.toggle('on',+e.dataset.n<=n));$('#rail').style.width=(n/5*100)+'%'}
 function coach(){
  const c=$('#coach'),s=cur();setNode();
- if(!s){c.innerHTML=`<div class="donec"><span class="mono" style="color:var(--tape)">Recorrido completo</span><h3>Eso es saber cuánto te cuesta cada camión</h3><p>Gastos con foto, costo por km, ganancia por viaje, vencimientos y choferes, en un solo lugar. Ahora podés tocar la app libremente.</p><div class="cta"><a class="btn btn-wa" href="${WA_URL}" target="_blank" rel="noopener"><span class="ms">chat</span>Quiero esto</a><button class="mini-btn" data-restart>Empezar de nuevo</button></div></div>`;return}
+ if(!s){c.innerHTML=`<div class="donec"><span class="mono" style="color:var(--tape)">Recorrido completo</span><h3>Eso es saber cuánto te cuesta cada camión</h3><p>Gastos con foto, costo por km, ganancia por viaje, vencimientos y choferes, en un solo lugar. Ahora podés tocar la app libremente.</p><div class="cta"><button class="mini-btn" data-restart>Empezar de nuevo</button></div></div>`;return}
  c.innerHTML=`<div class="cc" id="cc"><div class="tape"></div><div class="cc-b"><div class="cc-row"><span class="mono">Paso ${T.step+1} de ${STEPS.length}</span><span class="mono">${TABS[T.step][2]}</span></div>
  <div class="prog"><i style="width:${T.step/STEPS.length*100}%"></i></div><h3 class="cc-t">${s.t}</h3>
  <div class="cc-do"><span class="cc-n">${T.step+1}/${STEPS.length}</span><span class="ms">touch_app</span><span>${s.seq[T.sub][1]}</span></div><p class="cc-why">${s.why}</p>
@@ -596,11 +585,6 @@ $('#go').addEventListener('click',e=>{e.preventDefault();$('#recorrido').scrollI
  ['c-cam','c-km','c-pr'].forEach(i=>g(i).addEventListener('input',run));
  g('c-ds').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;ds=+b.dataset.d;g('c-ds').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));run()});
  run()})();
-/* WhatsApp fijo: aparece después del encabezado, se esconde sobre la app y en el cierre */
-(()=>{const fx=document.getElementById('wafix');if(!('IntersectionObserver' in window)){fx.classList.remove('off');return}
- const vis=new Map();const upd=()=>fx.classList.toggle('off',[...vis.values()].some(Boolean));
- const io=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target,e.isIntersecting));upd()});
- ['.hero','#scr','.end'].forEach(q=>{const el=document.querySelector(q);if(el)io.observe(el)})})();
 render();
 </script>
 </body>
